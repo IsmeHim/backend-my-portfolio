@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+
+@utility btn-blue {
+    @apply px-4 py-2 flex-1 bg-blue-500 text-white rounded-md shadow-md shadow-gray-500 hover:bg-blue-600 transition
+}
+
+@utility btn-red {
+    @apply px-4 py-2 flex-1 bg-red-600 text-white rounded-md shadow-md hover:bg-red-700 transition shadow-gray-500
+}
+
+@utility btn-edit {
+    @apply px-4 py-2 flex-1 bg-yellow-600 text-white rounded-md shadow-md hover:bg-yellow-700 transition shadow-gray-500
+}
+
+@utility btn-pink {
+    @apply text-2xl mb-6 font-bold px-4 py-2 hover:cursor-pointer bg-pink-500 rounded-xl dark:text-white shadow-md shadow-purple-300 hover:bg-pink-600
+}
+
+@utility for-th {
+    @apply px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200
+}
+
+@utility for-td {
+    @apply px-4 py-2 text-gray-700 dark:text-gray-200
+}
