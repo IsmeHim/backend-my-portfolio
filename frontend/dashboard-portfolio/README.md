@@ -1,42 +1,219 @@
-# Frontend สำหรับ Portfolio Dashboard
+# 🎨 Frontend - Dashboard Portfolio
 
-โปรเจกต์นี้เป็น React application ที่ใช้ Vite เป็น build tool สำหรับ dashboard ในการจัดการ portfolio รวมถึง performance, skills, และ tags มี UI ที่สวยงามด้วย Tailwind CSS และฟีเจอร์การแจ้งเตือน
+React + Vite Dashboard UI สำหรับจัดการ Skills, Projects, และ Tags
 
-## เทคโนโลยีที่ใช้
+## 📋 สารบัญ
+- [ติดตั้ง](#-ติดตั้ง)
+- [การรัน](#-การรัน)
+- [โครงสร้าง](#-โครงสร้าง)
+- [Components](#-components)
+- [Utilities](#-utilities)
 
-- React 19
-- Vite (สำหรับ fast development และ build)
-- Tailwind CSS (สำหรับ styling)
-- React Router DOM (สำหรับ routing)
-- Axios (สำหรับ API calls)
-- Lucide React (สำหรับ icons)
-- Sonner (สำหรับ toast notifications)
+---
 
-## การติดตั้งและรัน
+## ✅ ติดตั้ง
 
-1. ติดตั้ง dependencies: `npm install`
-2. รันในโหมด development: `npm run dev`
-3. สร้าง build สำหรับ production: `npm run build`
-4. ดู preview ของ build: `npm run preview`
-5. ตรวจสอบ lint: `npm run lint`
+```bash
+cd frontend/dashboard-portfolio
+npm install
+```
 
-## โครงสร้างโปรเจกต์
+### Dependencies ที่ติดตั้ง
+```
+✓ react@19.2.0              - UI library
+✓ react-dom@19.2.0          - React DOM
+✓ react-router-dom@7.9.6    - Routing
+✓ vite@7.2.2                - Build tool
+✓ tailwindcss@4.1.17        - CSS framework
+✓ axios@1.13.2              - HTTP client
+✓ lucide-react@0.554.0      - Icon library
+✓ sonner@2.0.7              - Toast notifications
+```
 
-- `src/components/dashboard/`: คอมโพเนนต์สำหรับจัดการ performance, skills, tags รวมถึง modals สำหรับเพิ่มและแก้ไข
-- `src/components/layouts/`: layout สำหรับ dashboard
-- `src/components/pages/`: หน้า Home และ NotFound
-- `src/lib/`: utilities เช่น api.js สำหรับเรียก API และ notify.js สำหรับการแจ้งเตือน
-- `public/`: static assets และ config
+---
 
-## ฟีเจอร์หลัก
+## 🎮 การรัน
 
-- จัดการ Skills: เพิ่ม, แก้ไข, ลบ skills
-- จัดการ Performance: เพิ่ม, แก้ไข, ลบ performance records
-- จัดการ Tags: เพิ่ม, แก้ไข, ลบ tags สำหรับ categorize
-- Multi-select components สำหรับเลือก categories และ tags
-- Responsive design ด้วย Tailwind CSS
-- Toast notifications สำหรับ feedback ผู้ใช้
+### Development Mode
+```bash
+npm run dev
+```
 
-## การพัฒนาเพิ่มเติม
+Output:
+```
+VITE v7.2.2  ready in 123 ms
 
-โปรเจกต์นี้ใช้ ESLint สำหรับ code quality และ Hot Module Replacement (HMR) ใน Vite สำหรับ development ที่รวดเร็ว
+➜  Local:   http://localhost:5173/
+➜  press h to show help
+```
+
+เปิด Browser ไปที่ `http://localhost:5173/`
+
+### Production Build
+```bash
+npm run build
+```
+
+### Preview Build
+```bash
+npm run preview
+```
+
+### Linting
+```bash
+npm run lint
+```
+
+---
+
+## 📁 โครงสร้าง
+
+```
+src/
+├── components/
+│   ├── dashboard/
+│   │   ├── AddPerformanceModal.jsx      # เพิ่มโปรเจค
+│   │   ├── AddSkillModal.jsx            # เพิ่มสกิล
+│   │   ├── AddTagModal.jsx              # เพิ่มแท็ก
+│   │   ├── EditPerformanceModal.jsx     # แก้ไขโปรเจค
+│   │   ├── EditSkillModal.jsx           # แก้ไขสกิล
+│   │   ├── MultiSelectCats.jsx          # Multi-select หมวดหมู่
+│   │   ├── MultiSelectTags.jsx          # Multi-select แท็ก
+│   │   ├── Performance.jsx              # หน้า Projects
+│   │   ├── Skills.jsx                   # หน้า Skills
+│   │   └── Tags.jsx                     # หน้า Tags
+│   ├── layouts/
+│   │   └── DashBoardLayout.jsx         # Layout หลัก
+│   ├── lib/
+│   │   ├── api.js                      # API utilities
+│   │   └── notify.js                   # Notification handler
+│   └── pages/
+│       ├── Home.jsx                    # หน้าแรก
+│       └── NotFound.jsx                # 404 page
+├── App.jsx                             # Main app
+├── main.jsx                            # Entry point
+└── index.css                           # Global styles
+```
+
+---
+
+## 🎨 Components
+
+### Dashboard Components
+
+#### **Skills.jsx**
+- แสดงรายการสกิล
+- เพิ่ม/แก้ไข/ลบ สกิล
+- ค้นหา/ฟิลเตอร์
+
+#### **Performance.jsx**
+- แสดงรายการโปรเจค
+- อัปโหลดรูปภาพ
+- เพิ่ม/แก้ไข/ลบ โปรเจค
+
+#### **Tags.jsx**
+- แสดงรายการแท็ก
+- เพิ่ม/แก้ไข/ลบ แท็ก
+
+#### **Modal Components**
+- AddSkillModal.jsx
+- EditSkillModal.jsx
+- AddPerformanceModal.jsx
+- EditPerformanceModal.jsx
+- AddTagModal.jsx
+
+#### **Multi-Select Components**
+- MultiSelectCats.jsx - เลือกหมวดหมู่
+- MultiSelectTags.jsx - เลือกแท็ก
+
+---
+
+## 🛠️ Utilities
+
+### **lib/api.js**
+Centralized API calls using Axios
+
+```javascript
+import { api } from '@/lib/api';
+
+// Get all skills
+const skills = await api.get('/skills');
+
+// Create
+await api.post('/skills', data);
+
+// Update
+await api.patch('/skills/id', data);
+
+// Delete
+await api.delete('/skills/id');
+```
+
+### **lib/notify.js**
+Notification system using Sonner
+
+```javascript
+import { notify } from '@/lib/notify';
+
+notify.success('Success!');
+notify.error('Error!');
+notify.info('Info');
+notify.loading('Loading...');
+```
+
+---
+
+## 🎨 Styling
+
+### Tailwind CSS
+- **Version:** 4.1.17
+- **Utility-first CSS framework**
+- ตัวอย่าง classes:
+
+```jsx
+<div className="container mx-auto p-4">
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <button className="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded">
+      Click me
+    </button>
+  </div>
+</div>
+```
+
+---
+
+## 📡 API Integration
+
+### Base URL Configuration
+
+ตั้งค่าใน `public/config.js`:
+
+```javascript
+const API_URL = 'http://localhost:5000/api';
+export default API_URL;
+```
+
+---
+
+## 🚀 Features
+
+- ✅ Skills management
+- ✅ Projects management
+- ✅ Tags management
+- ✅ Image upload
+- ✅ Responsive design
+- ✅ Modal dialogs
+- ✅ Toast notifications
+- ✅ Multi-select inputs
+
+---
+
+## 💡 Tips
+
+✨ ใช้ React DevTools สำหรับ debug
+✨ Monitor component renders
+✨ Tree-shaking สำหรับ optimize bundle
+
+---
+
+**Dashboard Ready! 🚀**
