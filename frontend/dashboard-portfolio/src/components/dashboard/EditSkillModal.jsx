@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../lib/api';
 import { notify } from '../lib/notify';
-import MultiSelectTags from './MultiSelectCats';
+import MultiSelectCats from './MultiSelectCats';
+import { X } from 'lucide-react';
 
 const EditSkillModal = ({ setEditOpen, editSkill, fetchSkills }) => {
-
     const [skillName, setSkillName] = useState('');
     const [skillIcon, setSkillIcon] = useState('');
     const [skillHref, setSkillHref] = useState('');
@@ -14,7 +14,6 @@ const EditSkillModal = ({ setEditOpen, editSkill, fetchSkills }) => {
 
     useEffect(() => {
         if (data) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSkillName(data.name || '');
             setSkillIcon(data.icon || '');
             setSkillHref(data.href || '');
@@ -43,29 +42,105 @@ const EditSkillModal = ({ setEditOpen, editSkill, fetchSkills }) => {
         }
     }
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+    return (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={() => setEditOpen(false)}
         >
-      <div className="bg-white p-6 rounded shadow-lg w-80 relative"
-           onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-xl font-semibold mb-4">Edit Skill</h2>
-        <form onSubmit={updateSkill}>
-          <input type="text" value={skillName} onChange={(e) => setSkillName(e.target.value)} placeholder="Skill Name" className="w-full mb-4 px-3 py-2 border rounded"/>
-          <input type="text" value={skillIcon} onChange={(e) => setSkillName(e.target.value)} placeholder="Skill Icon URL" className="w-full mb-4 px-3 py-2 border rounded"/>
-          <input type="text" value={skillHref} onChange={(e) => setSkillName(e.target.value)} placeholder="Skill URL" className="w-full mb-4 px-3 py-2 border rounded"/>
-          
-          <h3 className="mb-2">Categories</h3>
-          <MultiSelectTags selected={skillCategories} setSelected={setSkillCategories} />
-          
-          <div className='flex gap-4'>
-            <button type='submit' className="btn-blue">Save</button>
-            <button type='button' onClick={() => {setEditOpen(false)} } className="btn-red">Cancel</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
+            <div className="card-glass w-full max-w-md p-8 relative slide-in-up"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* Close Button */}
+                <button
+                    onClick={() => setEditOpen(false)}
+                    className='absolute top-4 right-4 btn-icon hover:bg-red-600/30'
+                >
+                    <X size={20} />
+                </button>
+
+                {/* Header */}
+                <div className='mb-6'>
+                    <h2 className="heading-large !mb-2">Edit Skill</h2>
+                    <p className='text-gray-400'>Update your skill information</p>
+                </div>
+
+                {/* Form */}
+                <form onSubmit={updateSkill} className='space-y-4'>
+                    <div>
+                        <label className='block text-sm font-medium text-gray-300 mb-2'>
+                            Skill Name
+                        </label>
+                        <input 
+                            type="text" 
+                            value={skillName} 
+                            onChange={(e) => setSkillName(e.target.value)} 
+                            placeholder="Skill Name" 
+                            className="input-modern"
+                        />
+                    </div>
+
+                    <div>
+                        <label className='block text-sm font-medium text-gray-300 mb-2'>
+                            Icon URL
+                        </label>
+                        <input 
+                            type="text" 
+                            value={skillIcon} 
+                            onChange={(e) => setSkillIcon(e.target.value)} 
+                            placeholder="Icon URL" 
+                            className="input-modern"
+                        />
+                    </div>
+
+                    <div>
+                        <label className='block text-sm font-medium text-gray-300 mb-2'>
+                            Official Website
+                        </label>
+                        <input 
+                            type="text" 
+                            value={skillHref} 
+                            onChange={(e) => setSkillHref(e.target.value)} 
+                            placeholder="Website URL" 
+                            className="input-modern"
+                        />
+                    </div>
+
+                    <div>
+                        <label className='block text-sm font-medium text-gray-300 mb-2'>
+                            Categories
+                        </label>
+                        <MultiSelectCats selected={skillCategories} setSelected={setSkillCategories} />
+                        <div className='mt-2 flex flex-wrap gap-2'>
+                            {skillCategories.map((cat, idx) => (
+                                <span 
+                                    key={idx}
+                                    className='px-3 py-1 text-sm bg-gradient-to-r from-purple-600/50 to-pink-600/50 text-purple-100 rounded-full border border-purple-400/30'
+                                >
+                                    {cat}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Buttons */}
+                    <div className='flex gap-3 pt-6 border-t border-white/10'>
+                        <button 
+                            type='submit' 
+                            className="flex-1 btn-blue"
+                        >
+                            Update Skill
+                        </button>
+                        <button 
+                            type='button' 
+                            onClick={() => setEditOpen(false)} 
+                            className="flex-1 btn-secondary"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    )
 }
 
 export default EditSkillModal

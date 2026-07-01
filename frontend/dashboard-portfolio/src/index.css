@@ -1,26 +1,150 @@
 @import "tailwindcss";
 
+/* ====== MODERN TECH THEME ====== */
+
+/* Global Styles */
+* {
+    @apply scroll-smooth;
+}
+
+body {
+    @apply bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Animations */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+/* Utility Classes */
+@utility slide-in-up {
+    animation: slideInUp 0.6s ease-out;
+}
+
+@utility slide-in-down {
+    animation: slideInDown 0.6s ease-out;
+}
+
+@utility glow-effect {
+    animation: glow 2s ease-in-out infinite;
+}
+
+@utility float-animation {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ====== BUTTONS ====== */
 
 @utility btn-blue {
-    @apply px-4 py-2 flex-1 bg-blue-500 text-white rounded-md shadow-md shadow-gray-500 hover:bg-blue-600 transition
+    @apply px-4 py-2.5 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg shadow-lg shadow-blue-500/50 hover:shadow-blue-500/75 hover:scale-105 transition-all duration-200 font-medium flex-1
 }
 
 @utility btn-red {
-    @apply px-4 py-2 flex-1 bg-red-600 text-white rounded-md shadow-md hover:bg-red-700 transition shadow-gray-500
+    @apply px-4 py-2.5 bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-lg shadow-lg shadow-red-500/50 hover:shadow-red-500/75 hover:scale-105 transition-all duration-200 font-medium flex-1
 }
 
 @utility btn-edit {
-    @apply px-4 py-2 flex-1 bg-yellow-600 text-white rounded-md shadow-md hover:bg-yellow-700 transition shadow-gray-500
+    @apply px-4 py-2.5 bg-gradient-to-r from-yellow-500 to-orange-500 text-white rounded-lg shadow-lg shadow-yellow-500/50 hover:shadow-yellow-500/75 hover:scale-105 transition-all duration-200 font-medium flex-1
 }
 
 @utility btn-pink {
-    @apply text-2xl mb-6 font-bold px-4 py-2 hover:cursor-pointer bg-pink-500 rounded-xl dark:text-white shadow-md shadow-purple-300 hover:bg-pink-600
+    @apply px-6 py-3 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white rounded-xl font-bold shadow-lg shadow-purple-500/50 hover:shadow-purple-500/75 hover:scale-105 transition-all duration-200 cursor-pointer
 }
 
+@utility btn-secondary {
+    @apply px-4 py-2.5 bg-white/10 backdrop-blur border border-white/20 text-white rounded-lg hover:bg-white/20 transition-all duration-200 font-medium
+}
+
+@utility btn-icon {
+    @apply w-10 h-10 flex items-center justify-center rounded-lg bg-white/10 backdrop-blur border border-white/20 hover:bg-white/20 transition-all duration-200 cursor-pointer text-white
+}
+
+/* ====== TABLE STYLES ====== */
+
 @utility for-th {
-    @apply px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-200
+    @apply px-4 py-3 text-left text-xs font-bold text-gray-200 bg-gradient-to-r from-purple-600/30 to-blue-600/30 backdrop-blur
 }
 
 @utility for-td {
-    @apply px-4 py-2 text-gray-700 dark:text-gray-200
+    @apply px-4 py-3 text-gray-300
+}
+
+/* ====== CARDS ====== */
+
+@utility card-glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:border-purple-400/50
+}
+
+@utility card-gradient {
+    @apply bg-gradient-to-br from-purple-600/20 to-blue-600/20 backdrop-blur-md border border-white/20 rounded-xl shadow-xl
+}
+
+@utility card-hover {
+    @apply hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transition-all duration-300
+}
+
+/* ====== INPUT STYLES ====== */
+
+@utility input-modern {
+    @apply w-full px-4 py-2.5 bg-white/10 backdrop-blur border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-500/50 transition-all duration-200
+}
+
+/* ====== TEXT STYLES ====== */
+
+@utility text-gradient {
+    @apply bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent
+}
+
+@utility heading-tech {
+    @apply text-3xl md:text-4xl font-bold text-gradient mb-2
+}
+
+@utility heading-large {
+    @apply text-2xl md:text-3xl font-bold text-white mb-4
 }

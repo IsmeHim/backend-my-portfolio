@@ -3,6 +3,22 @@ const mongoose = require('mongoose');
 const fs = require("fs");
 const path = require("path");
 
+// Helper: สร้าง URL จากชื่อไฟล์
+function buildUrl(req, filename) {
+    return `${req.protocol}://${req.get("host")}/uploads/${filename}`;
+}
+
+// Helper: ลบไฟล์ใน uploads จาก URL
+function deleteFileByUrl(imageUrl) {
+    if (!imageUrl) return;
+    const fileName = imageUrl.split("/uploads/")[1];
+    if (!fileName) return;
+    const filePath = path.join(__dirname, "..", "uploads", fileName);
+    fs.unlink(filePath, (err) => {
+        if (err) console.log("❌ Error deleting file:", err.message);
+        else console.log("🗑 File deleted:", filePath);
+    });
+}
 
 // ดึงข้อมูลผลงานทั้งหมด
 exports.getPerformances = async (req, res) => {
@@ -27,13 +43,25 @@ exports.getPerformanceById = async (req, res) => {
     }
 };
 
-// สร้างผลงานใหม่
+// สร้างผลงานใหม่ (รองรับหลายรูป)
 exports.createPerformance = async (req, res) => {
     try {
         const { title, description, demoUrl, githubUrl, tags } = req.body;
-        const imageUrl = req.file ? `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`
-        : "";
-        const newPerformance = new Performance({ title, description, imageUrl, demoUrl, githubUrl, tags: JSON.parse(tags) });
+
+        // req.files = array จาก upload.array('images', 10)
+        const files = req.files || [];
+        const imageUrls = files.map(f => buildUrl(req, f.filename));
+        const imageUrl = imageUrls[0] || ""; // รูปแรกเป็น thumbnail เดิม
+
+        const newPerformance = new Performance({
+            title,
+            description,
+            imageUrl,
+            imageUrls,
+            demoUrl,
+            githubUrl,
+            tags: JSON.parse(tags || '[]')
+        });
         await newPerformance.save();
         res.status(201).json({ message: 'Performance created successfully', performance: newPerformance });
     } catch (error) {
@@ -41,95 +69,89 @@ exports.createPerformance = async (req, res) => {
     }
 };
 
-// อัปเดตผลงานตาม ID
+// อัปเดตผลงานตาม ID (รองรับหลายรูป)
 exports.updatePerformance = async (req, res) => {
-  try {
-    const { title, description, demoUrl, githubUrl, tags } = req.body;
+    try {
+        const { title, description, demoUrl, githubUrl, tags } = req.body;
 
-    // หาของเก่ามาก่อน
-    const oldPerformance = await Performance.findById(req.params.id);
-    if (!oldPerformance) {
-      return res.status(404).json({ message: "Performance not found" });
-    }
+        const oldPerformance = await Performance.findById(req.params.id);
+        if (!oldPerformance) {
+            return res.status(404).json({ message: "Performance not found" });
+        }
 
-    let imageUrl = oldPerformance.imageUrl; // ค่าเดิม
+        const files = req.files || [];
+        let imageUrls = oldPerformance.imageUrls || [];
+        let imageUrl = oldPerformance.imageUrl || "";
 
-    // ถ้ามีไฟล์อัปโหลดใหม่ → ลบไฟล์เก่า
-    if (req.file) {
-      // 🔥 1. ลบรูปเก่าใน uploads
-      if (oldPerformance.imageUrl) {
-        const oldFileName = oldPerformance.imageUrl.split("/uploads/")[1];
-        const oldFilePath = path.join(__dirname, "..", "uploads", oldFileName);
+        if (files.length > 0) {
+            // ลบรูปเก่าทั้งหมด
+            (oldPerformance.imageUrls || []).forEach(deleteFileByUrl);
+            if (oldPerformance.imageUrls?.length === 0 && oldPerformance.imageUrl) {
+                deleteFileByUrl(oldPerformance.imageUrl);
+            }
 
-        fs.unlink(oldFilePath, (err) => {
-          if (err) {
-            console.log("❌ Error deleting old file:", err.message);
-          } else {
-            console.log("🗑 Old file deleted:", oldFilePath);
-          }
+            // ใช้รูปใหม่
+            imageUrls = files.map(f => buildUrl(req, f.filename));
+            imageUrl = imageUrls[0] || "";
+        }
+
+        // รองรับการลบรูปบางรูปออก (ส่ง keepUrls มาจาก frontend)
+        if (req.body.keepUrls) {
+            const keepUrls = JSON.parse(req.body.keepUrls);
+            // ลบรูปที่ไม่ได้ keep
+            (oldPerformance.imageUrls || []).forEach(url => {
+                if (!keepUrls.includes(url)) deleteFileByUrl(url);
+            });
+            // รวมรูปที่ keep + รูปใหม่
+            const newUploadedUrls = files.map(f => buildUrl(req, f.filename));
+            imageUrls = [...keepUrls, ...newUploadedUrls];
+            imageUrl = imageUrls[0] || "";
+        }
+
+        const updatedData = {
+            title,
+            description,
+            demoUrl,
+            githubUrl,
+            tags: JSON.parse(tags || '[]'),
+            imageUrl,
+            imageUrls,
+        };
+
+        const updatedPerformance = await Performance.findByIdAndUpdate(
+            req.params.id,
+            updatedData,
+            { new: true }
+        );
+
+        res.status(200).json({
+            message: "Performance updated successfully",
+            performance: updatedPerformance,
         });
-      }
-
-      // 🔥 2. สร้าง URL ของรูปใหม่
-      imageUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
     }
-
-    // อัปเดตข้อมูล
-    const updatedData = {
-      title,
-      description,
-      demoUrl,
-      githubUrl,
-      tags: JSON.parse(tags),
-      imageUrl,
-    };
-
-    const updatedPerformance = await Performance.findByIdAndUpdate(
-      req.params.id,
-      updatedData,
-      { new: true }
-    );
-
-    res.status(200).json({
-      message: "Performance updated successfully",
-      performance: updatedPerformance,
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Server error", error: error.message });
-  }
 };
-
 
 // ลบผลงานตาม ID
 exports.deletePerformance = async (req, res) => {
-  try {
-    const performance = await Performance.findById(req.params.id);
+    try {
+        const performance = await Performance.findById(req.params.id);
 
-    if (!performance) {
-      return res.status(404).json({ message: "Performance not found" });
-    }
-
-    // ------- ลบไฟล์รูปใน uploads -------
-    if (performance.imageUrl) {
-      // ดึงชื่อไฟล์จาก URL เช่น .../uploads/abc.png
-      const fileName = performance.imageUrl.split("/uploads/")[1];
-
-      const filePath = path.join(__dirname, "..", "uploads", fileName);
-
-      fs.unlink(filePath, (err) => {
-        if (err) {
-          console.log("❌ Error deleting file:", err.message);
-        } else {
-          console.log("🗑 File deleted:", filePath);
+        if (!performance) {
+            return res.status(404).json({ message: "Performance not found" });
         }
-      });
+
+        // ลบรูปทั้งหมด
+        const allUrls = performance.imageUrls?.length > 0
+            ? performance.imageUrls
+            : (performance.imageUrl ? [performance.imageUrl] : []);
+        allUrls.forEach(deleteFileByUrl);
+
+        await Performance.findByIdAndDelete(req.params.id);
+
+        res.status(200).json({ message: "Performance deleted successfully" });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
     }
-
-    // ลบข้อมูลใน MongoDB
-    await Performance.findByIdAndDelete(req.params.id);
-
-    res.status(200).json({ message: "Performance deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Server error", error: error.message });
-  }
 };

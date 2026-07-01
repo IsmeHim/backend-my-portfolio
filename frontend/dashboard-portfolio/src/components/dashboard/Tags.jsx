@@ -2,19 +2,17 @@ import { useEffect, useState } from "react"
 import AddTagModal from "./AddTagModal";
 import { notify } from "../lib/notify";
 import { api } from "../lib/api";
+import { Plus, Trash2, Tag, Sparkles } from "lucide-react";
 
 const Tags = () => {
-
     const [open, setOpen] = useState(false);
     const [tags, setTags] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const loadTags = async () => {
-        //fetch tags from backend
         try {
             const res = await api.get('/tags');
             setTags(res.data.tags);
-            console.log('Tags fetched successfully:', res.data);
         } catch (error) {
             if (error.response){
                 notify.err(error.response.data.message);
@@ -35,8 +33,6 @@ const Tags = () => {
             const res = await api.delete('/tags/' + id);
             loadTags();
             notify.ok(res.data.message);
-            console.log('Tag deleted successfully:', res.data);
-
         } catch (error) {
             if(error.response){
                 notify.err(error.response.data.message);
@@ -45,56 +41,88 @@ const Tags = () => {
         }
     }
 
-  return (
-    <div className='p-6 bg-gray-50 dark:bg-gray-900 min-h-screen'>
-        <div className='flex items-center justify-between'>
-            <h1 className='text-2xl font-bold mb-6 text-gray-800 dark:text-gray-100'>Tags</h1>
-            <button className='btn-pink'
-                onClick={() => setOpen(true)}
-            >Add new tag</button>
-        </div>
+    return (
+        <div className='min-h-screen'>
+            {/* Header */}
+            <div className='mb-8 slide-in-down'>
+                <div className='flex items-center justify-between mb-2'>
+                    <h1 className='heading-tech text-4xl'>
+                        Tag Management
+                    </h1>
+                    <button 
+                        className='btn-pink flex items-center gap-2'
+                        onClick={() => setOpen(true)}
+                    >
+                        <Plus size={20} />
+                        Add New Tag
+                    </button>
+                </div>
+                <p className='text-gray-400'>Organize and categorize your projects</p>
+            </div>
 
-        {
-            open && (
-                <AddTagModal setOpen={setOpen} loadTags={loadTags} />
-            )
-        }
+            {open && <AddTagModal setOpen={setOpen} loadTags={loadTags} />}
 
-        <div className='overflow-x-auto'>
-            <table className='w-full md:w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm'>
-                <thead className='bg-gray-100 dark:bg-gray-700'>
-                    <tr>
-                        <th className='for-th'>Id</th>
-                        <th className='for-th'>Name</th>
-                        <th className='for-th'>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {
-                        tags.map((items, index) => (
-                            <tr key={index} className='border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition'>
-                                <td className='for-td'>{index + 1}</td>
-                                <td className='for-td'>{items.name}</td>
-                                <td className='for-td'>
-                                    <button onClick={()=> deleteTag(items._id)} className="btn-red">
-                                        Delete
-                                    </button>
-                                </td>
-                            </tr>
+            {/* Loading State */}
+            {loading && (
+                <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
+                    {[...Array(8)].map((_, i) => (
+                        <div key={i} className='card-glass h-24 animate-pulse'></div>
+                    ))}
+                </div>
+            )}
+
+            {/* Tags Grid */}
+            {!loading && (
+                <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+                    {tags.length === 0 ? (
+                        <div className='col-span-full text-center py-12 card-glass'>
+                            <Tag className='w-12 h-12 mx-auto text-gray-400 mb-4' />
+                            <p className='text-gray-400'>No tags yet. Create your first tag!</p>
+                        </div>
+                    ) : (
+                        tags.map((tag, index) => (
+                            <div 
+                                key={tag._id} 
+                                className='card-glass card-hover p-6 group flex items-center justify-between'
+                            >
+                                <div className='flex items-center gap-4 flex-1'>
+                                    {/* Icon */}
+                                    <div className='w-12 h-12 rounded-lg bg-gradient-to-br from-pink-600/20 to-purple-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
+                                        <Sparkles className='text-pink-400' size={24} />
+                                    </div>
+                                    
+                                    {/* Tag Info */}
+                                    <div>
+                                        <div className='text-gray-300 text-sm'>Tag #{index + 1}</div>
+                                        <h3 className='text-lg font-bold text-white'>
+                                            {tag.name}
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                {/* Delete Button */}
+                                <button 
+                                    onClick={() => deleteTag(tag._id)} 
+                                    className='btn-red py-2 px-3 flex items-center gap-2 ml-2'
+                                >
+                                    <Trash2 size={16} />
+                                    <span className='hidden sm:inline'>Delete</span>
+                                </button>
+                            </div>
                         ))
-                    }
-                    {
-                        loading && (
-                            <tr>
-                                <td colSpan="3" className="for-td text-center dark:text-white text-xl">Loading...</td>
-                            </tr>
-                        )
-                    }
-                </tbody>
-            </table>
+                    )}
+                </div>
+            )}
+
+            {/* Stats Footer */}
+            {!loading && tags.length > 0 && (
+                <div className='mt-8 p-6 card-glass text-center'>
+                    <p className='text-gray-400'>Total Tags</p>
+                    <p className='text-gradient text-4xl font-bold'>{tags.length}</p>
+                </div>
+            )}
         </div>
-    </div>
-  )
+    )
 }
 
 export default Tags
